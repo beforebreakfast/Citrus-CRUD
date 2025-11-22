@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Edit Disease</title>
+
+    <style>
+      body {
+        background: #f8f9fa;
+      }
+      .form-container {
+        max-width: 500px;
+        margin: 60px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      }
+    </style>
+  </head>
+
+  <!-- ต้องใส่วงเล็บ () -->
+  <body onload="diseases_readone()">
+    <div class="container form-container">
+      <form onsubmit="return false;">
+        <legend>Edit Disease</legend>
+
+        <!-- ซ่อน id ไว้ -->
+        <input type="hidden" id="diseases_id">
+
+        <div class="mb-3">
+          <label for="diseases_en" class="form-label">Disease EN</label>
+          <input type="text" id="diseases_en" class="form-control" placeholder="Type something...">
+        </div>
+
+        <div class="mb-3">
+          <label for="diseases_th" class="form-label">Disease TH</label>
+          <input type="text" id="diseases_th" class="form-control" placeholder="Type something...">
+        </div>
+
+        <button type="button" onclick="diseases_update()" class="btn btn-primary">
+          Save
+        </button>
+      </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    // ดึงข้อมูลเก่ามาโชว์
+    function diseases_readone(){
+      const params = new URLSearchParams(window.location.search);
+      const diseases_id = params.get('diseases_id');
+
+      const requestOptions = {
+        method: "GET",
+        redirect: "follow"
+      };
+
+      fetch("http://localhost/citrus_db/api/diseases/readone.php?diseases_id=" + diseases_id, requestOptions)
+        .then((response) => response.text())
+        .then((result) => {
+          var jsonObj = JSON.parse(result);
+          document.getElementById('diseases_id').value  = jsonObj.diseases_id;
+          document.getElementById('diseases_en').value  = jsonObj.diseases_en;
+          document.getElementById('diseases_th').value  = jsonObj.diseases_th;
+        })
+        .catch((error) => console.error(error));
+    }
+
+    // กดปุ่มแล้วอัปเดต
+    function diseases_update() {
+      const myHeaders = new Headers();
+      myHeaders.append("Content-Type", "application/json");
+
+      const raw = JSON.stringify({
+        "diseases_id": document.getElementById('diseases_id').value,
+        "diseases_en": document.getElementById('diseases_en').value,
+        "diseases_th": document.getElementById('diseases_th').value
+      });
+
+      const requestOptions = {
+        method: "PATCH",   // ให้ตรงกับ update.php ที่คุณเขียนไว้
+        headers: myHeaders,
+        body: raw,
+        redirect: "follow"
+      };
+
+      fetch("http://localhost/citrus_db/api/diseases/update.php", requestOptions)
+        .then((response) => response.text())
+        .then((result) => {
+          var jsonObj = JSON.parse(result);
+          if (jsonObj.status == 'ok') {
+            alert('Updated!');
+            window.location.href = 'index.html';
+          } else {
+            alert('error');
+          }
+        })
+        .catch((error) => console.error(error));
+    }
+    </script>
+  </body>
+</html>

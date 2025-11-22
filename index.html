@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Disease List</title>
+</head>
+
+<body onload="diseases_read()">
+    <div class="container mt-4">
+        <div class="row mb-3">
+            <h1 class="text-center">Disease</h1>
+        </div>
+        
+        <button type="button" class="btn btn-primary mb-3" onclick="location.href='create.html'">
+            Create Disease
+        </button>
+
+        <div class="row">
+            <table class="table"> <!-- ⬅⬅⬅ ตารางแบบเดิม -->
+                <thead>
+                    <tr>
+                        <th scope="col">diseases_id</th>
+                        <th scope="col">diseases_en</th>
+                        <th scope="col">diseases_th</th>
+                        <th scope="col">Manage</th>
+                    </tr>
+                </thead>
+                <tbody id="diseases_table">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+    function diseases_read(){
+        fetch("http://localhost/citrus_db/api/diseases/read.php")
+        .then(response => response.json())
+        .then(result => {
+            let tbody = document.getElementById("diseases_table");
+            tbody.innerHTML = "";
+
+            result.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.diseases_id}</td>
+                        <td>${item.diseases_en}</td>
+                        <td>${item.diseases_th}</td>
+
+                        <td>
+                            <button class="btn btn-warning btn-sm"
+                                onclick="location.href='edit.html?diseases_id=${item.diseases_id}'">
+                                Edit
+                            </button>
+
+                            <button class="btn btn-danger btn-sm"
+                                onclick="diseases_delete(${item.diseases_id})">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        })
+        .catch(error => console.error(error));
+    }
+
+    function diseases_delete(id){
+
+        if (!confirm("ต้องการลบข้อมูลใช่หรือไม่?")) return;
+
+        const myHeaders = new Headers();
+        myHeaders.append("Content-Type", "application/json");
+
+        const raw = JSON.stringify({
+            "diseases_id": id
+        });
+
+        const requestOptions = {
+            method: "DELETE",
+            headers: myHeaders,
+            body: raw,
+            redirect: "follow"
+        };
+
+        fetch("http://localhost/citrus_db/api/diseases/delete.php", requestOptions)
+        .then(response => response.text())
+        .then(result => {
+            var jsonObj = JSON.parse(result);
+
+            if (jsonObj.status === "ok"){
+                alert("ลบข้อมูลสำเร็จ");
+                diseases_read();
+            } else {
+                alert("ลบข้อมูลไม่สำเร็จ");
+            }
+        })
+        .catch(error => console.error(error));
+    }
+
+    </script>
+
+</body>
+</html>
